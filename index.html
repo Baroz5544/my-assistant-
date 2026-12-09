@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal AI Work Assistant</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#123a6d">
+</head>
+<body>
+<header class="app-header">
+  <div>
+    <h1>Personal AI Work Assistant</h1>
+    <p class="subtitle">Skyaray &middot; Telco &mdash; daily tasks, deadlines and spoken reports</p>
+  </div>
+  <button id="notifyBtn" class="btn btn-secondary">Enable notifications</button>
+</header>
+
+<main>
+  <div id="reminderBanner" class="banner hidden"></div>
+
+  <section class="card">
+    <h2>Dashboard</h2>
+    <div class="stats-grid">
+      <div class="stat"><span class="stat-num" id="statTotal">0</span><span class="stat-label">Total tasks</span></div>
+      <div class="stat"><span class="stat-num" id="statCompleted">0</span><span class="stat-label">Completed</span></div>
+      <div class="stat"><span class="stat-num" id="statPending">0</span><span class="stat-label">Pending</span></div>
+      <div class="stat"><span class="stat-num" id="statOverdue">0</span><span class="stat-label">Overdue</span></div>
+      <div class="stat"><span class="stat-num" id="statToday">0</span><span class="stat-label">Today&rsquo;s deadlines</span></div>
+      <div class="stat"><span class="stat-num" id="statPct">0%</span><span class="stat-label">Done today</span></div>
+    </div>
+    <h3>Weekly performance &mdash; tasks completed per day</h3>
+    <div id="weekChart" class="chart"></div>
+    <p id="weekChartNote" class="muted"></p>
+  </section>
+
+  <section class="card">
+    <h2>Today&rsquo;s tasks</h2>
+    <ul id="todayList" class="task-list"></ul>
+    <h3>Upcoming deadlines (next 7 days)</h3>
+    <ul id="upcomingList" class="task-list"></ul>
+  </section>
+
+  <section class="card hidden" id="overdueSection">
+    <h2>Overdue tasks</h2>
+    <ul id="overdueList" class="task-list"></ul>
+  </section>
+
+  <section class="card">
+    <h2 id="formTitle">Add a task</h2>
+    <form id="taskForm">
+      <input type="hidden" id="taskId">
+      <label>Title *
+        <input type="text" id="taskTitle" required maxlength="120" placeholder="e.g. Submit Nowshera site visit report">
+      </label>
+      <label>Description
+        <textarea id="taskDesc" rows="2" placeholder="What needs to be done?"></textarea>
+      </label>
+      <div class="form-row">
+        <label>Date *
+          <input type="date" id="taskDate" required>
+        </label>
+        <label>Deadline
+          <input type="datetime-local" id="taskDeadline">
+        </label>
+      </div>
+      <div class="form-row">
+        <label>Priority
+          <select id="taskPriority">
+            <option>High</option>
+            <option selected>Medium</option>
+            <option>Low</option>
+          </select>
+        </label>
+        <label>Status
+          <select id="taskStatus">
+            <option value="pending">Pending</option>
+            <option value="in-progress">In progress</option>
+            <option value="completed">Completed</option>
+          </select>
+        </label>
+      </div>
+      <div class="btn-row">
+        <button type="submit" class="btn btn-primary" id="saveTaskBtn">Save task</button>
+        <button type="button" class="btn" id="cancelEditBtn">Cancel edit</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>All tasks</h2>
+    <div class="toolbar">
+      <input type="search" id="searchInput" placeholder="Search tasks by title...">
+      <div class="filters" id="filters">
+        <button data-filter="all" class="filter-btn active">All</button>
+        <button data-filter="today" class="filter-btn">Today</button>
+        <button data-filter="pending" class="filter-btn">Pending</button>
+        <button data-filter="completed" class="filter-btn">Completed</button>
+        <button data-filter="overdue" class="filter-btn">Overdue</button>
+        <button data-filter="high" class="filter-btn">High priority</button>
+      </div>
+    </div>
+    <ul id="taskList" class="task-list"></ul>
+    <p id="emptyListNote" class="muted">No tasks yet. Add your first task above, import a CSV, or use the voice assistant.</p>
+  </section>
+
+  <section class="card">
+    <h2>Voice assistant</h2>
+    <p class="muted">Tap the microphone and speak, or type a command. Try: &ldquo;Add a new task: call the client tomorrow at 11 AM&rdquo; &mdash; &ldquo;What are my pending tasks?&rdquo; &mdash; &ldquo;Give me today&rsquo;s work report&rdquo; &mdash; &ldquo;Move the expense report to tomorrow&rdquo;.</p>
+    <div class="btn-row">
+      <button id="micBtn" class="btn btn-primary">Talk to assistant</button>
+      <input type="text" id="voiceInput" placeholder="Or type a command here...">
+      <button id="voiceSendBtn" class="btn">Send</button>
+    </div>
+    <p id="voiceStatus" class="muted"></p>
+    <div id="assistantReply" class="assistant-reply">Assistant answers will appear here.</div>
+  </section>
+
+  <section class="card">
+    <h2>Daily voice reports</h2>
+    <p class="muted">Reports speak automatically while this app (or the installed PWA) is open. They are built from your real tasks in the database &mdash; nothing is invented.</p>
+    <div class="report-row">
+      <div><strong>Morning Briefing</strong> &mdash; <span id="morningTimeLabel">10:00</span> <span class="muted" id="deliveredMorning"></span></div>
+      <button class="btn btn-secondary" id="testMorning">Test now</button>
+    </div>
+    <div class="report-row">
+      <div><strong>Progress Review</strong> &mdash; <span id="afternoonTimeLabel">16:00</span> <span class="muted" id="deliveredAfternoon"></span></div>
+      <button class="btn btn-secondary" id="testAfternoon">Test now</button>
+    </div>
+    <div class="report-row">
+      <div><strong>End-of-Day Summary</strong> &mdash; <span id="eveningTimeLabel">18:00</span> <span class="muted" id="deliveredEvening"></span></div>
+      <button class="btn btn-secondary" id="testEvening">Test now</button>
+    </div>
+    <h3>Report history</h3>
+    <ul id="reportHistory" class="report-history"></ul>
+    <p id="noReportsNote" class="muted">No reports delivered yet today.</p>
+  </section>
+
+  <section class="card">
+    <h2>Schedule settings</h2>
+    <div class="form-row">
+      <label>Morning report time
+        <input type="time" id="setMorning" value="10:00">
+      </label>
+      <label class="check-label"><input type="checkbox" id="toggleMorning" checked> Morning report enabled</label>
+    </div>
+    <div class="form-row">
+      <label>Afternoon report time
+        <input type="time" id="setAfternoon" value="16:00">
+      </label>
+      <label class="check-label"><input type="checkbox" id="toggleAfternoon" checked> Afternoon report enabled</label>
+    </div>
+    <div class="form-row">
+      <label>Evening report time
+        <input type="time" id="setEvening" value="18:00">
+      </label>
+      <label class="check-label"><input type="checkbox" id="toggleEvening" checked> Evening report enabled</label>
+    </div>
+    <label>Voice language
+      <select id="setLang">
+        <option value="en-US">English (en-US)</option>
+        <option value="ur-PK">Urdu (ur-PK)</option>
+      </select>
+    </label>
+    <label>Announcement volume &mdash; <span id="volumeValue">80%</span>
+      <input type="range" id="setVolume" min="0" max="100" value="80">
+    </label>
+    <p class="muted" id="settingsSaved"></p>
+    <p class="note"><strong>Honest limitation:</strong> GitHub Pages cannot run a permanent background scheduler. Voice reports speak only while this app or the installed PWA is open. If the browser or device is closed, no report will speak. Keep the app open at report times, or press &ldquo;Test now&rdquo; to hear a report on demand.</p>
+  </section>
+
+  <section class="card">
+    <h2>Data &mdash; import, export, backup</h2>
+    <div class="btn-row">
+      <label class="btn btn-secondary">Import CSV
+        <input type="file" id="csvFile" accept=".csv" hidden>
+      </label>
+      <a class="btn" href="sample-tasks.csv" download>Download sample CSV</a>
+      <button class="btn" id="exportCsvBtn">Export tasks as CSV</button>
+      <button class="btn" id="backupBtn">Backup (JSON)</button>
+      <label class="btn">Restore backup
+        <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+      </label>
+    </div>
+    <p id="dataMsg" class="muted"></p>
+    <p class="muted">CSV columns: title, description, date, deadline, priority, status. Example deadline: 2026-12-09T17:00. Rows without a title are skipped.</p>
+  </section>
+</main>
+
+<footer class="muted">All data is stored on your device (IndexedDB). No account, no server, no cost.</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

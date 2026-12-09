@@ -1,0 +1,6 @@
+title,description,date,deadline,priority,status
+Submit Nowshera site visit expense report,Prepare the field expense sheet for the director and attach fuel and toll receipts,2026-12-09,2026-12-09T17:00,High,pending
+Follow up with SKYRS for UniFi PoE switch quote,Call SKYRS sales and ask for the PKR quote for USW-Flex-2.5G-8-PoE plus 210W adapter,2026-12-09,2026-12-09T15:00,High,pending
+Configure Hughes HT3300 modem WiFi at Kacific site,Set WiFi name and password and check the LAN connection for the customer,2026-12-10,2026-12-10T12:00,Medium,pending
+Prepare Worknest client presentation slides,Final check of the UniFi UDM-Pro and 7x U7 Lite slides before the client meeting,2026-12-10,2026-12-10T16:00,Medium,pending
+Check VSAT link Eb/No at Dir branch,Measure signal quality on the SCPC link and note the reading in the site log,2026-12-11,2026-12-11T11:00,Low,pending
