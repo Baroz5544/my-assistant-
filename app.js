@@ -350,7 +350,8 @@ if (typeof window !== 'undefined') {
     eveningEnabled: true,
     language: 'en-US',
     volume: 80,
-    prayerCity: 'Islamabad'
+    prayerCity: 'Islamabad',
+    prayerManual: null
   };
   let settings = Object.assign({}, DEFAULT_SETTINGS);
 
@@ -679,7 +680,10 @@ if (typeof window !== 'undefined') {
   // (University of Islamic Sciences), which is the standard method for Pakistan.
   // Times are cached on the device so the last saved times still show offline.
   const PRAYER_ORDER = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
-  let prayerData = null; // { date, hijri, city, timings, cached }
+  // Starting values for the edit form: Islamabad, 9 Dec 2026 (verified from the API).
+  // The user can change them; they are only a starting point.
+  const PRAYER_DEFAULTS = { Fajr: '05:32', Sunrise: '07:00', Dhuhr: '12:00', Asr: '14:41', Maghrib: '16:59', Isha: '18:28' };
+  let prayerData = null; // { date, hijri, city, timings, cached, manual }
 
   function to12Hour(hhmm) {
     const parts = String(hhmm || '').split(':');
@@ -721,12 +725,28 @@ if (typeof window !== 'undefined') {
     }
     $('prayerStatus').textContent = prayerData.cached ?
       'Showing saved times (offline). Times will refresh when you are back online.' : 'Times updated just now.';
+    $('prayerManualNote').textContent = prayerData.manual ?
+      'Times set by you. Tap "Edit times" to change them.' : '';
+    $('prayerAutoBtn').classList.toggle('hidden', !prayerData.manual);
   }
 
   function loadPrayerTimes() {
     const city = settings.prayerCity || 'Islamabad';
     $('prayerCityLabel').textContent = city + ', Pakistan';
     $('prayerCityInput').value = city;
+    // Manual times set by the user always win over the automatic API times.
+    if (settings.prayerManual) {
+      prayerData = {
+        date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
+        hijri: '',
+        city: city,
+        timings: settings.prayerManual,
+        cached: false,
+        manual: true
+      };
+      renderPrayerTimes();
+      return Promise.resolve();
+    }
     const url = 'https://api.aladhan.com/v1/timingsByCity?city=' +
       encodeURIComponent(city) + '&country=Pakistan&method=1';
     // 15-second limit: a hung request must never leave the card on "Loading" for ever.
@@ -771,6 +791,43 @@ if (typeof window !== 'undefined') {
       saveSettings().then(function () { loadPrayerTimes(); });
     });
     $('prayerRefreshBtn').addEventListener('click', function () { loadPrayerTimes(); });
+    $('prayerEditBtn').addEventListener('click', function () {
+      const t = (prayerData && prayerData.timings) || PRAYER_DEFAULTS;
+      $('prayerEditFajr').value = t.Fajr || '';
+      $('prayerEditSunrise').value = t.Sunrise || '';
+      $('prayerEditDhuhr').value = t.Dhuhr || '';
+      $('prayerEditAsr').value = t.Asr || '';
+      $('prayerEditMaghrib').value = t.Maghrib || '';
+      $('prayerEditIsha').value = t.Isha || '';
+      $('prayerEditForm').classList.remove('hidden');
+    });
+    $('prayerEditCancel').addEventListener('click', function () {
+      $('prayerEditForm').classList.add('hidden');
+    });
+    $('prayerEditSave').addEventListener('click', function () {
+      const manual = {
+        Fajr: $('prayerEditFajr').value,
+        Sunrise: $('prayerEditSunrise').value,
+        Dhuhr: $('prayerEditDhuhr').value,
+        Asr: $('prayerEditAsr').value,
+        Maghrib: $('prayerEditMaghrib').value,
+        Isha: $('prayerEditIsha').value
+      };
+      const missing = PRAYER_ORDER.filter(function (n) { return !manual[n]; });
+      if (missing.length) {
+        $('prayerStatus').textContent = 'Please set a time for: ' + missing.join(', ') + '.';
+        return;
+      }
+      settings.prayerManual = manual;
+      saveSettings().then(function () {
+        $('prayerEditForm').classList.add('hidden');
+        loadPrayerTimes();
+      });
+    });
+    $('prayerAutoBtn').addEventListener('click', function () {
+      settings.prayerManual = null;
+      saveSettings().then(function () { loadPrayerTimes(); });
+    });
   }
 
   function renderAll() {

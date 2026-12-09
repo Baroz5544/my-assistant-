@@ -41,6 +41,28 @@
     <ul id="prayerList" class="prayer-list"></ul>
     <p id="nextPrayer" class="next-prayer"></p>
     <p id="prayerStatus" class="muted"></p>
+    <p id="prayerManualNote" class="muted"></p>
+    <div class="btn-row">
+      <button class="btn btn-secondary" id="prayerEditBtn">Edit times</button>
+      <button class="btn hidden" id="prayerAutoBtn">Use automatic times</button>
+    </div>
+    <div id="prayerEditForm" class="hidden">
+      <div class="form-row">
+        <label>Fajr <input type="time" id="prayerEditFajr"></label>
+        <label>Sunrise <input type="time" id="prayerEditSunrise"></label>
+        <label>Dhuhr <input type="time" id="prayerEditDhuhr"></label>
+      </div>
+      <div class="form-row">
+        <label>Asr <input type="time" id="prayerEditAsr"></label>
+        <label>Maghrib <input type="time" id="prayerEditMaghrib"></label>
+        <label>Isha <input type="time" id="prayerEditIsha"></label>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="prayerEditSave">Save times</button>
+        <button class="btn" id="prayerEditCancel">Cancel</button>
+      </div>
+      <p class="muted">These times are for today. Update them when the times change.</p>
+    </div>
     <div class="btn-row">
       <input type="text" id="prayerCityInput" placeholder="City, e.g. Islamabad" maxlength="60">
       <button class="btn btn-secondary" id="prayerCityBtn">Change city</button>

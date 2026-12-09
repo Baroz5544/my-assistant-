@@ -43,7 +43,7 @@ Answers are spoken out loud and shown in the Assistant panel. Uses the free Web 
 Total / Completed / Pending / Overdue / Today's deadlines / Done-today %, today's tasks, upcoming deadlines (next 7 days), and a weekly performance chart (tasks completed per day, last 7 days).
 
 ### Prayer times
-Today's prayer schedule for your city (default Islamabad, Pakistan): Fajr, Sunrise, Dhuhr, Asr, Maghrib and Isha, with the next prayer highlighted and a countdown ("Next: Asr in 1h 20m"). Times come from the free Aladhan API using the University of Islamic Sciences, Karachi method. Change the city any time from the Prayer times card. Times are saved on your device, so the last saved times still show when you are offline.
+Today's prayer schedule for your city (default Islamabad, Pakistan): Fajr, Sunrise, Dhuhr, Asr, Maghrib and Isha, with the next prayer highlighted and a countdown ("Next: Asr in 1h 20m"). Times come from the free Aladhan API using the University of Islamic Sciences, Karachi method. Change the city any time from the Prayer times card. **You can also set the times yourself:** tap **Edit times**, change any time, and Save — your times are stored on your device and always win over the automatic times. Tap **Use automatic times** any time to go back to the API times. Times are saved on your device, so the last saved times still show when you are offline.
 
 ### Backup and restore
 - **Backup (JSON)** downloads all tasks, settings and report history
