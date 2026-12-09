@@ -5,12 +5,12 @@
    stale-while-revalidate; cross-origin requests (e.g. the prayer-times
    API) always go straight to the network and are never cached. */
 
-const CACHE_NAME = 'work-assistant-v2';
+const CACHE_NAME = 'work-assistant-v3';
 const APP_SHELL = [
   './',
   'index.html',
-  'styles.css',
-  'app.js',
+  'styles.css?v=6',
+  'app.js?v=6',
   'manifest.json',
   'icon.svg',
   'sample-tasks.csv'
