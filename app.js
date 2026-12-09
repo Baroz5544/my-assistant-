@@ -729,7 +729,11 @@ if (typeof window !== 'undefined') {
     $('prayerCityInput').value = city;
     const url = 'https://api.aladhan.com/v1/timingsByCity?city=' +
       encodeURIComponent(city) + '&country=Pakistan&method=1';
-    return fetch(url, { cache: 'no-store' }).then(function (res) {
+    // 15-second limit: a hung request must never leave the card on "Loading" for ever.
+    const timeout = new Promise(function (_, reject) {
+      setTimeout(function () { reject(new Error('Prayer API timeout')); }, 15000);
+    });
+    return Promise.race([fetch(url, { cache: 'no-store' }), timeout]).then(function (res) {
       if (!res.ok) throw new Error('Prayer API error ' + res.status);
       return res.json();
     }).then(function (data) {

@@ -1,8 +1,11 @@
 /* Personal AI Work Assistant — sw.js
-   Service worker: cache-first for the app shell so the app works offline.
-   No network calls are made by the app itself, so the cache is small. */
+   Service worker: the app shell is cached so the app works offline,
+   but updates must reach the user promptly. Bump CACHE_NAME on every
+   release. Pages load network-first; shell files (JS/CSS) use
+   stale-while-revalidate; cross-origin requests (e.g. the prayer-times
+   API) always go straight to the network and are never cached. */
 
-const CACHE_NAME = 'work-assistant-v1';
+const CACHE_NAME = 'work-assistant-v2';
 const APP_SHELL = [
   './',
   'index.html',
@@ -36,22 +39,31 @@ self.addEventListener('activate', function (event) {
 
 self.addEventListener('fetch', function (event) {
   if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  // Prayer-times API and any other cross-origin request: network only.
+  if (url.origin !== self.location.origin) return;
+  // Pages: network first so a new deploy shows up right away, cache as fallback.
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request).then(function (response) {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then(function (cache) { cache.put(event.request, copy); });
+        return response;
+      }).catch(function () { return caches.match(event.request); })
+    );
+    return;
+  }
+  // Shell files (JS/CSS): serve the cache at once, refresh it in the background.
   event.respondWith(
     caches.match(event.request).then(function (cached) {
-      if (cached) return cached;
-      return fetch(event.request).then(function (response) {
-        // Only cache successful same-origin responses.
-        if (response && response.ok && new URL(event.request.url).origin === self.location.origin) {
+      const network = fetch(event.request).then(function (response) {
+        if (response && response.ok) {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then(function (cache) {
-            cache.put(event.request, copy);
-          });
+          caches.open(CACHE_NAME).then(function (cache) { cache.put(event.request, copy); });
         }
         return response;
-      }).catch(function () {
-        // Offline and not cached: fall back to the app shell.
-        return caches.match('index.html');
-      });
+      }).catch(function () { return cached; });
+      return cached || network;
     })
   );
 });
