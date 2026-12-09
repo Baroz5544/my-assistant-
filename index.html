@@ -36,6 +36,20 @@
   </section>
 
   <section class="card">
+    <h2>Prayer times &mdash; today</h2>
+    <p class="muted"><span id="prayerDate">Loading prayer times...</span> &middot; <span id="prayerCityLabel">Islamabad, Pakistan</span></p>
+    <ul id="prayerList" class="prayer-list"></ul>
+    <p id="nextPrayer" class="next-prayer"></p>
+    <p id="prayerStatus" class="muted"></p>
+    <div class="btn-row">
+      <input type="text" id="prayerCityInput" placeholder="City, e.g. Islamabad" maxlength="60">
+      <button class="btn btn-secondary" id="prayerCityBtn">Change city</button>
+      <button class="btn" id="prayerRefreshBtn">Refresh times</button>
+    </div>
+    <p class="muted">Times: Aladhan API, University of Islamic Sciences, Karachi method. Times are saved on your device, so the last saved times still show when you are offline.</p>
+  </section>
+
+  <section class="card">
     <h2>Today&rsquo;s tasks</h2>
     <ul id="todayList" class="task-list"></ul>
     <h3>Upcoming deadlines (next 7 days)</h3>

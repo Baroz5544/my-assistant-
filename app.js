@@ -349,7 +349,8 @@ if (typeof window !== 'undefined') {
     afternoonEnabled: true,
     eveningEnabled: true,
     language: 'en-US',
-    volume: 80
+    volume: 80,
+    prayerCity: 'Islamabad'
   };
   let settings = Object.assign({}, DEFAULT_SETTINGS);
 
@@ -673,8 +674,104 @@ if (typeof window !== 'undefined') {
     });
   }
 
+  // ---------- Prayer times ----------
+  // Times come from the free Aladhan API (no key needed), Karachi method
+  // (University of Islamic Sciences), which is the standard method for Pakistan.
+  // Times are cached on the device so the last saved times still show offline.
+  const PRAYER_ORDER = ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+  let prayerData = null; // { date, hijri, city, timings, cached }
+
+  function to12Hour(hhmm) {
+    const parts = String(hhmm || '').split(':');
+    let h = parseInt(parts[0], 10) || 0;
+    const m = parts[1] || '00';
+    const ap = h >= 12 ? 'PM' : 'AM';
+    h = h % 12;
+    if (h === 0) h = 12;
+    return h + ':' + m + ' ' + ap;
+  }
+
+  function prayerTimeToDate(hhmm) {
+    const parts = String(hhmm || '').split(':');
+    const d = new Date();
+    d.setHours(parseInt(parts[0], 10) || 0, parseInt(parts[1], 10) || 0, 0, 0);
+    return d;
+  }
+
+  function renderPrayerTimes() {
+    if (!prayerData) return;
+    $('prayerDate').textContent = prayerData.date + (prayerData.hijri ? ' · ' + prayerData.hijri + ' Hijri' : '');
+    $('prayerCityLabel').textContent = prayerData.city + ', Pakistan';
+    const now = new Date();
+    let nextName = null, nextDate = null;
+    $('prayerList').innerHTML = PRAYER_ORDER.map(function (name) {
+      const t = prayerData.timings[name];
+      const d = prayerTimeToDate(t);
+      let isNext = false;
+      if (name !== 'Sunrise' && d > now && !nextName) { nextName = name; nextDate = d; isNext = true; }
+      return '<li class="' + (isNext ? 'next' : '') + '"><span>' + esc(name) +
+        (isNext ? ' (next)' : '') + '</span><span>' + esc(to12Hour(t)) + '</span></li>';
+    }).join('');
+    if (nextName) {
+      const mins = Math.max(0, Math.round((nextDate - now) / 60000));
+      const h = Math.floor(mins / 60), m = mins % 60;
+      $('nextPrayer').textContent = 'Next: ' + nextName + ' in ' + (h > 0 ? h + 'h ' : '') + m + 'm';
+    } else {
+      $('nextPrayer').textContent = 'All of today\u2019s prayers have passed. Tomorrow\u2019s Fajr is first.';
+    }
+    $('prayerStatus').textContent = prayerData.cached ?
+      'Showing saved times (offline). Times will refresh when you are back online.' : 'Times updated just now.';
+  }
+
+  function loadPrayerTimes() {
+    const city = settings.prayerCity || 'Islamabad';
+    $('prayerCityLabel').textContent = city + ', Pakistan';
+    $('prayerCityInput').value = city;
+    const url = 'https://api.aladhan.com/v1/timingsByCity?city=' +
+      encodeURIComponent(city) + '&country=Pakistan&method=1';
+    return fetch(url, { cache: 'no-store' }).then(function (res) {
+      if (!res.ok) throw new Error('Prayer API error ' + res.status);
+      return res.json();
+    }).then(function (data) {
+      if (!data || !data.data || !data.data.timings) throw new Error('Bad prayer data');
+      prayerData = {
+        date: data.data.date.readable,
+        hijri: data.data.date.hijri.date,
+        city: city,
+        timings: data.data.timings,
+        cached: false
+      };
+      return dbPut('settings', { key: 'prayerCache', value: prayerData }).then(function () {
+        renderPrayerTimes();
+      });
+    }).catch(function () {
+      // Offline or API failed: fall back to the saved times, if any.
+      return dbAll('settings').then(function (rows) {
+        const row = rows.find(function (r) { return r.key === 'prayerCache'; });
+        if (row && row.value) {
+          prayerData = row.value;
+          prayerData.cached = true;
+          renderPrayerTimes();
+        } else {
+          $('prayerDate').textContent = 'Prayer times could not be loaded. Check your internet and press Refresh times.';
+        }
+      });
+    });
+  }
+
+  function bindPrayerUI() {
+    $('prayerCityBtn').addEventListener('click', function () {
+      const city = $('prayerCityInput').value.trim();
+      if (!city) return;
+      settings.prayerCity = city;
+      saveSettings().then(function () { loadPrayerTimes(); });
+    });
+    $('prayerRefreshBtn').addEventListener('click', function () { loadPrayerTimes(); });
+  }
+
   function renderAll() {
     renderStats();
+    renderPrayerTimes();
     renderChart();
     renderToday();
     renderUpcoming();
@@ -1178,8 +1275,11 @@ if (typeof window !== 'undefined') {
     }).then(function () {
       scheduleCheck();
       deadlineCheck();
+      loadPrayerTimes();
+      bindPrayerUI();
       setInterval(scheduleCheck, 20000); // every 20 seconds
       setInterval(deadlineCheck, 60000); // every minute
+      setInterval(renderPrayerTimes, 60000); // refresh the next-prayer countdown
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('sw.js').catch(function () { /* offline still works */ });
       }

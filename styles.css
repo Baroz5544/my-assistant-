@@ -218,3 +218,9 @@ input[type="range"] { width: 100%; }
 }
 
 footer { text-align: center; padding: 16px; }
+
+/* Prayer times card */
+.prayer-list { list-style: none; padding: 0; margin: 0 0 8px; }
+.prayer-list li { display: flex; justify-content: space-between; padding: 8px 4px; border-bottom: 1px solid #e5e7eb; }
+.prayer-list li.next { background: #e8f0fe; font-weight: 700; border-radius: 6px; padding-left: 10px; padding-right: 10px; }
+.next-prayer { font-weight: 700; color: #123a6d; }

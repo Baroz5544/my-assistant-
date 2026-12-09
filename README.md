@@ -42,6 +42,9 @@ Answers are spoken out loud and shown in the Assistant panel. Uses the free Web 
 ### Dashboard
 Total / Completed / Pending / Overdue / Today's deadlines / Done-today %, today's tasks, upcoming deadlines (next 7 days), and a weekly performance chart (tasks completed per day, last 7 days).
 
+### Prayer times
+Today's prayer schedule for your city (default Islamabad, Pakistan): Fajr, Sunrise, Dhuhr, Asr, Maghrib and Isha, with the next prayer highlighted and a countdown ("Next: Asr in 1h 20m"). Times come from the free Aladhan API using the University of Islamic Sciences, Karachi method. Change the city any time from the Prayer times card. Times are saved on your device, so the last saved times still show when you are offline.
+
 ### Backup and restore
 - **Backup (JSON)** downloads all tasks, settings and report history
 - **Restore backup** replaces the current data (asks for confirmation first)
@@ -70,10 +73,10 @@ After the first visit it works offline — all files are cached on your device.
 
 This repository is plain static files (HTML + CSS + JavaScript). No build step.
 
-1. Create a public repository named `personal-ai-work-assistant` on GitHub
+1. Create a public repository named `my-assistant-` on GitHub
 2. Upload all files in this folder to the repository (root level)
 3. Go to **Settings → Pages** → Source: **Deploy from a branch** → Branch: `main`, Folder: `/ (root)` → Save
-4. Your app will be live at `https://<your-username>.github.io/personal-ai-work-assistant/`
+4. Your app will be live at `https://<your-username>.github.io/my-assistant-/`
 
 ## CSV format
 
