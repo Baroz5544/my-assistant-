@@ -42,6 +42,9 @@ Answers are spoken out loud and shown in the Assistant panel. Uses the free Web 
 ### Dashboard
 Total / Completed / Pending / Overdue / Today's deadlines / Done-today %, today's tasks, upcoming deadlines (next 7 days), and a weekly performance chart (tasks completed per day, last 7 days).
 
+### Professional look, dark / light theme, collapsible sections
+The app has a modern navy-and-teal design with coloured dashboard stats and a gradient header. Tap the moon/sun button in the header to switch between dark and light themes — your choice is remembered on the device. Sections you don't need on the home screen can be folded away with the arrow button on their heading: Prayer times starts hidden, and Schedule settings and Data (import/export/backup) can be folded too. Folded sections stay folded when you reopen the app.
+
 ### Prayer times
 Today's prayer schedule for your city (default Islamabad, Pakistan): Fajr, Sunrise, Dhuhr, Asr, Maghrib and Isha, with the next prayer highlighted and a countdown ("Next: Asr in 1h 20m"). Times come from the free Aladhan API using the University of Islamic Sciences, Karachi method. Change the city any time from the Prayer times card. **You can also set the times yourself:** tap **Edit times**, change any time, and Save — your times are stored on your device and always win over the automatic times. Tap **Use automatic times** any time to go back to the API times. Times are saved on your device, so the last saved times still show when you are offline.
 

@@ -1153,6 +1153,43 @@ if (typeof window !== 'undefined') {
     });
   }
 
+  // ---------- Theme (dark / light) ----------
+  function initTheme() {
+    const btn = $('themeBtn');
+    function apply() {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      btn.querySelector('.icon-sun').classList.toggle('hidden', !dark);
+      btn.querySelector('.icon-moon').classList.toggle('hidden', dark);
+    }
+    btn.addEventListener('click', function () {
+      const dark = document.documentElement.getAttribute('data-theme') !== 'dark';
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      try { localStorage.setItem('wa-theme', dark ? 'dark' : 'light'); } catch (e) { /* theme just won't be remembered */ }
+      apply();
+    });
+    apply();
+  }
+
+  // ---------- Collapsible cards (prayer, schedule, data) ----------
+  function initCollapsible() {
+    const cards = document.querySelectorAll('[data-collapsible]');
+    cards.forEach(function (card) {
+      const btn = card.querySelector('.collapse-btn');
+      if (!btn) return;
+      const key = 'wa-collapsed-' + card.id;
+      let saved = null;
+      try { saved = localStorage.getItem(key); } catch (e) {}
+      if (saved !== null) card.classList.toggle('collapsed', saved === '1');
+      btn.setAttribute('aria-expanded', card.classList.contains('collapsed') ? 'false' : 'true');
+      btn.addEventListener('click', function () {
+        const collapsed = card.classList.toggle('collapsed');
+        btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        try { localStorage.setItem(key, collapsed ? '1' : '0'); } catch (e) {}
+      });
+    });
+  }
+
   // ---------- Events ----------
   function bindEvents() {
     $('taskForm').addEventListener('submit', function (e) {
@@ -1328,6 +1365,8 @@ if (typeof window !== 'undefined') {
     }).then(function () {
       bindSettingsUI();
       bindEvents();
+      initTheme();
+      initCollapsible();
       $('taskDate').value = todayStr();
       if ('Notification' in window && Notification.permission === 'granted') {
         $('notifyBtn').textContent = 'Notifications enabled';
