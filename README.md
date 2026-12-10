@@ -40,7 +40,7 @@ Tap **Talk to assistant** (or type the same commands):
 Answers are spoken out loud and shown in the Assistant panel. Uses the free Web Speech API (browser speech recognition + speech synthesis). Works in English (en-US) and Urdu (ur-PK) — pick the language in Schedule Settings.
 
 ### Dashboard
-Total / Completed / Pending / Overdue / Today's deadlines / Done-today %, today's tasks, upcoming deadlines (next 7 days), and a weekly performance chart (tasks completed per day, last 7 days).
+Total / Completed / Pending / Overdue / Today's deadlines / Done-today %, and a weekly performance chart (tasks completed per day, last 7 days). All tasks live in one list below with search and filters (All / Today / Pending / Completed / Overdue / High priority) — there is no separate Today's-tasks or Overdue section.
 
 ### Professional look, dark / light theme, collapsible sections
 The app has a modern navy-and-teal design with coloured dashboard stats and a gradient header. Tap the moon/sun button in the header to switch between dark and light themes — your choice is remembered on the device. Sections you don't need on the home screen can be folded away with the arrow button on their heading: Prayer times starts hidden, and Schedule settings and Data (import/export/backup) can be folded too. Folded sections stay folded when you reopen the app.

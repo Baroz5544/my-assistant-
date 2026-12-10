@@ -586,41 +586,6 @@ if (typeof window !== 'undefined') {
       (total === 1 ? ' task' : ' tasks') + ' in the last 7 days.';
   }
 
-  function renderToday() {
-    const list = pendingToday(allTasks, todayStr()).concat(completedTodayList(allTasks, todayStr()));
-    $('todayList').innerHTML = list.length
-      ? list.map(taskItemHTML).join('')
-      : '<li class="muted">No tasks for today.</li>';
-  }
-
-  function renderUpcoming() {
-    const now = new Date();
-    const in7 = new Date(now);
-    in7.setDate(now.getDate() + 7);
-    const list = allTasks.filter(function (t) {
-      if (t.status === 'completed') return false;
-      const ref = t.deadline ? new Date(t.deadline) : new Date(t.date + 'T23:59:59');
-      return !isNaN(ref.getTime()) && ref >= now && ref <= in7;
-    }).sort(function (a, b) {
-      const da = a.deadline ? new Date(a.deadline) : new Date(a.date + 'T23:59:59');
-      const db = b.deadline ? new Date(b.deadline) : new Date(b.date + 'T23:59:59');
-      return da - db;
-    });
-    $('upcomingList').innerHTML = list.length
-      ? list.map(taskItemHTML).join('')
-      : '<li class="muted">No deadlines in the next 7 days.</li>';
-  }
-
-  function renderOverdue() {
-    const list = allTasks.filter(function (t) { return isOverdue(t, new Date()); });
-    if (list.length === 0) {
-      $('overdueSection').classList.add('hidden');
-      return;
-    }
-    $('overdueSection').classList.remove('hidden');
-    $('overdueList').innerHTML = list.map(taskItemHTML).join('');
-  }
-
   function filteredTasks() {
     const now = new Date();
     const q = searchQuery.trim().toLowerCase();
@@ -834,9 +799,6 @@ if (typeof window !== 'undefined') {
     renderStats();
     renderPrayerTimes();
     renderChart();
-    renderToday();
-    renderUpcoming();
-    renderOverdue();
     renderTaskList();
     renderReportHistory();
   }
