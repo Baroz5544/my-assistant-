@@ -373,6 +373,8 @@ if (typeof window !== 'undefined') {
   let currentFilter = 'all';
   let searchQuery = '';
   const notifiedDeadlines = new Set(); // task ids already reminded about
+  const spokenDueSoon = new Set(); // task ids already announced by voice as due soon
+  const spokenOverdue = new Set(); // task ids already announced by voice as overdue
 
   function uid() {
     return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -517,6 +519,33 @@ if (typeof window !== 'undefined') {
     overdue.forEach(function (t) {
       lines.push('Overdue: <strong>' + esc(t.title) + '</strong> — was due ' + esc(fmtDeadline(t.deadline)));
     });
+    // Voice reminders: announce each task once when it enters the
+    // 30-minute window, and once when it becomes overdue. Combined
+    // into a single utterance because speak() cancels prior speech.
+    const newDueSoon = dueSoon.filter(function (t) { return !spokenDueSoon.has(t.id); });
+    const newOverdue = overdue.filter(function (t) { return !spokenOverdue.has(t.id); });
+    newDueSoon.forEach(function (t) { spokenDueSoon.add(t.id); });
+    newOverdue.forEach(function (t) { spokenOverdue.add(t.id); });
+    if (newDueSoon.length + newOverdue.length > 0) {
+      let msg;
+      if (newDueSoon.length + newOverdue.length > 4) {
+        const bits = [];
+        if (newDueSoon.length > 0) bits.push(newDueSoon.length + (newDueSoon.length === 1 ? ' task' : ' tasks') + ' due soon');
+        if (newOverdue.length > 0) bits.push(newOverdue.length + (newOverdue.length === 1 ? ' task' : ' tasks') + ' overdue');
+        msg = 'Reminder. You have ' + bits.join(' and ') + '.';
+      } else {
+        const parts = [];
+        newDueSoon.forEach(function (t) {
+          const mins = Math.max(1, Math.round((new Date(t.deadline) - now) / 60000));
+          parts.push('Reminder. ' + t.title + ' is due in ' + mins + (mins === 1 ? ' minute.' : ' minutes.'));
+        });
+        newOverdue.forEach(function (t) {
+          parts.push('Overdue. ' + t.title + ' was due ' + fmtDeadline(t.deadline) + '.');
+        });
+        msg = parts.join(' ');
+      }
+      speak(msg);
+    }
     if (lines.length > 0) {
       banner.innerHTML = lines.join('<br>');
       banner.classList.remove('hidden');
