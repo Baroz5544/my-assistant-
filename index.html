@@ -13,7 +13,7 @@
     }
   } catch (e) {}
 </script>
-<link rel="stylesheet" href="styles.css?v=8">
+<link rel="stylesheet" href="styles.css?v=9">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b3d91">
 </head>
@@ -210,6 +210,9 @@
       </label>
       <label class="check-label"><input type="checkbox" id="toggleEvening" checked> Evening report enabled</label>
     </div>
+    <div class="form-row">
+      <label class="check-label"><input type="checkbox" id="togglePrayerVoice" checked> Prayer voice reminder (10 minutes before and at prayer time)</label>
+    </div>
     <label>Voice language
       <select id="setLang">
         <option value="en-US">English (en-US)</option>
@@ -249,6 +252,6 @@
 
 <footer class="muted">All data is stored on your device (IndexedDB). No account, no server, no cost.</footer>
 
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

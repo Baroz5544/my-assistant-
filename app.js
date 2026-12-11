@@ -350,6 +350,7 @@ if (typeof window !== 'undefined') {
     eveningEnabled: true,
     language: 'en-US',
     volume: 80,
+    prayerVoiceEnabled: true,
     prayerCity: 'Islamabad',
     prayerManual: null
   };
@@ -722,6 +723,37 @@ if (typeof window !== 'undefined') {
     $('prayerManualNote').textContent = prayerData.manual ?
       'Times set by you. Tap "Edit times" to change them.' : '';
     $('prayerAutoBtn').classList.toggle('hidden', !prayerData.manual);
+  }
+
+  const announcedPrayers = new Set(); // "2026-12-11:Maghrib:before" / ":at"
+
+  // Voice prayer reminders: speak 10 minutes before each prayer and
+  // again at the prayer time. Checked every 20 seconds while the app
+  // is open; each announcement fires once per day. Sunrise is not a
+  // prayer, so it is not announced. Uses the same times shown in the
+  // prayer card, including times set by the user.
+  function prayerVoiceCheck() {
+    if (settings.prayerVoiceEnabled === false) return;
+    if (!prayerData || !prayerData.timings) return;
+    const now = new Date();
+    const date = todayStr();
+    ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].forEach(function (name) {
+      const t = prayerData.timings[name];
+      if (!t) return;
+      const d = prayerTimeToDate(t);
+      const diffMin = (d - now) / 60000;
+      const beforeKey = date + ':' + name + ':before';
+      const atKey = date + ':' + name + ':at';
+      if (diffMin <= 10 && diffMin > 0 && !announcedPrayers.has(beforeKey)) {
+        announcedPrayers.add(beforeKey);
+        const mins = Math.max(1, Math.round(diffMin));
+        speak('Reminder. ' + name + ' prayer is in ' + mins + (mins === 1 ? ' minute.' : ' minutes.'));
+      } else if (diffMin <= 0 && diffMin > -3 && !announcedPrayers.has(atKey)) {
+        announcedPrayers.add(atKey);
+        announcedPrayers.add(beforeKey); // no late "before" announcement
+        speak('It is time for the ' + name + ' prayer.');
+      }
+    });
   }
 
   function loadPrayerTimes() {
@@ -1123,6 +1155,7 @@ if (typeof window !== 'undefined') {
     $('toggleMorning').checked = !!settings.morningEnabled;
     $('toggleAfternoon').checked = !!settings.afternoonEnabled;
     $('toggleEvening').checked = !!settings.eveningEnabled;
+    $('togglePrayerVoice').checked = settings.prayerVoiceEnabled !== false;
     $('setLang').value = settings.language;
     $('setVolume').value = settings.volume;
     $('volumeValue').textContent = settings.volume + '%';
@@ -1135,6 +1168,7 @@ if (typeof window !== 'undefined') {
     settings.morningEnabled = $('toggleMorning').checked;
     settings.afternoonEnabled = $('toggleAfternoon').checked;
     settings.eveningEnabled = $('toggleEvening').checked;
+    settings.prayerVoiceEnabled = $('togglePrayerVoice').checked;
     settings.language = $('setLang').value;
     settings.volume = parseInt($('setVolume').value, 10) || 0;
     $('volumeValue').textContent = settings.volume + '%';
@@ -1369,6 +1403,7 @@ if (typeof window !== 'undefined') {
       loadPrayerTimes();
       bindPrayerUI();
       setInterval(scheduleCheck, 20000); // every 20 seconds
+      setInterval(prayerVoiceCheck, 20000); // prayer voice reminders
       setInterval(deadlineCheck, 60000); // every minute
       setInterval(renderPrayerTimes, 60000); // refresh the next-prayer countdown
       if ('serviceWorker' in navigator) {
